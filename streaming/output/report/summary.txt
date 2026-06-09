@@ -1,0 +1,49 @@
+=== KKBox Phase 2 — Báo cáo Pipeline Streaming ===
+
+--- Kiến trúc ---
+Kafka (producer) → Spark Structured Streaming → LightGBM predict → alerts/
+1 message Kafka = 1 user (25 cột profile, không gửi is_churn).
+Ngưỡng alert (pipeline_info): 0.7
+
+--- Độ phủ ---
+User kỳ vọng (user_profile.parquet): 164,994
+User scored (output streaming):     164,994
+Thiếu / chưa score:                 0
+Tỷ lệ phủ:                          100.0%
+
+--- Spark micro-batch ---
+Batch trên disk: 54 (đã lọc 34 batch phiên cũ)
+Batch phiên chạy hiện tại: 20
+User / batch — min: 2,277 | max: 8,957 | trung bình: 8363.5
+Alert / batch — min: 163 | max: 678 | trung bình: 614.8
+
+--- Output scoring ---
+Alert @ 0.7: 12,132 (7.4%)
+churn_prob — TB: 0.1691 | trung vị: 0.0258 | min/max: 0.0004 / 0.9999
+
+--- Thời gian xử lý ---
+Giải thích:
+  • scored_at = lúc Spark GHI micro-batch (cả batch cùng 1 timestamp).
+  • Spark trigger mỗi 10 giây; producer @ 2000 msg/s → gửi ~165k msg trong ~83 giây.
+  • Option A: mỗi message chỉ predict profile tĩnh (không aggregate log ngày) → rất nhanh.
+  • Throughput dưới đây = wall-clock từ batch đầu đến batch cuối của phiên chạy.
+Bắt đầu ghi batch:  2026-06-09 00:17:00.661727
+Kết thúc ghi batch: 2026-06-09 00:20:00.972930
+Thời lượng: 180.3 giây (~3.0 phút)
+Số phút có dữ liệu: 4
+Cao điểm: 53,564 user trong 1 phút
+Throughput trung bình: 915 user/giây (54903 user/phút)
+
+--- Đối chiếu streaming vs predict offline ---
+User so sánh: 164,994
+Correlation churn_prob: 1.000000
+Sai khác tuyệt đối — max: 0.00e+00 | TB: 0.00e+00 | trung vị: 0.00e+00
+Khớp trong 1e-6: 100.0% | trong 1e-4: 100.0%
+
+--- Số alert theo ngưỡng (vận hành) ---
+threshold | alerts   | alert%
+  0.5    |  23,693 | 14.4%
+  0.6    |  19,282 | 11.7%
+  0.7    |  12,132 |  7.4%
+  0.8    |   9,890 |  6.0%
+  0.9    |   8,675 |  5.3%
