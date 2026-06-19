@@ -6,3 +6,4 @@ pyarrow
 numpy
 scikit-learn
 matplotlib
+streamlit
