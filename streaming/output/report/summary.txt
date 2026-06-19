@@ -12,10 +12,9 @@ Thiếu / chưa score:                 0
 Tỷ lệ phủ:                          100.0%
 
 --- Spark micro-batch ---
-Batch trên disk: 54 (đã lọc 34 batch phiên cũ)
-Batch phiên chạy hiện tại: 20
-User / batch — min: 2,277 | max: 8,957 | trung bình: 8363.5
-Alert / batch — min: 163 | max: 678 | trung bình: 614.8
+Batch phiên chạy hiện tại: 28
+User / batch — min: 1,708 | max: 8,063 | trung bình: 5892.6
+Alert / batch — min: 118 | max: 600 | trung bình: 433.3
 
 --- Output scoring ---
 Alert @ 0.7: 12,132 (7.4%)
@@ -27,12 +26,12 @@ Giải thích:
   • Spark trigger mỗi 10 giây; producer @ 2000 msg/s → gửi ~165k msg trong ~83 giây.
   • Option A: mỗi message chỉ predict profile tĩnh (không aggregate log ngày) → rất nhanh.
   • Throughput dưới đây = wall-clock từ batch đầu đến batch cuối của phiên chạy.
-Bắt đầu ghi batch:  2026-06-09 00:17:00.661727
-Kết thúc ghi batch: 2026-06-09 00:20:00.972930
-Thời lượng: 180.3 giây (~3.0 phút)
-Số phút có dữ liệu: 4
-Cao điểm: 53,564 user trong 1 phút
-Throughput trung bình: 915 user/giây (54903 user/phút)
+Bắt đầu ghi batch:  2026-06-19 16:14:14.205286
+Kết thúc ghi batch: 2026-06-19 16:18:41.071230
+Thời lượng: 266.9 giây (~4.4 phút)
+Số phút có dữ liệu: 5
+Cao điểm: 41,446 user trong 1 phút
+Throughput trung bình: 618 user/giây (37096 user/phút)
 
 --- Đối chiếu streaming vs predict offline ---
 User so sánh: 164,994
